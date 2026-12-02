@@ -7,7 +7,9 @@ import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -51,11 +53,12 @@ public class AuthController {
 
 
 
-        UserDetails userDetails = userService.loadUserByUsername(loginUserRequestDTO.getUsername());
+        //UserDetails userDetails = userService.loadUserByUsername(loginUserRequestDTO.getUsername());
 
-        Set<Role> roles = userDetails.getAuthorities().stream().map(auth -> Role.valueOf(auth.getAuthority())).collect(Collectors.toSet());
+        User user = userService.findUserByEmail(loginUserRequestDTO.getUsername())
+        .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        String token = jwtUtil.generateToken(loginUserRequestDTO.getUsername(), roles);
+        String token = jwtUtil.generateToken(user.getEmail(), user.getRoles());
 
         System.out.println("Token generated successfully");
 

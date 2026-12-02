@@ -35,8 +35,7 @@ public class JwtAuthFilter extends OncePerRequestFilter{
                 jwt = authheader.substring(7);
 
                 if(jwt == null || jwt.trim().isEmpty()){
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("Invalid JWT token");
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Empty JWT token");
                     return;
                 }
 
@@ -44,8 +43,8 @@ public class JwtAuthFilter extends OncePerRequestFilter{
                     email = jwtUtil.extractEmail(jwt);
                 } catch (Exception e) {
                     // TODO: handle exception
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("Invalid JWT token");
+                    e.printStackTrace(); // Temporary debugging
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "JWT extraction failed");
                     return;
                 }
             }
@@ -63,18 +62,14 @@ public class JwtAuthFilter extends OncePerRequestFilter{
                         
                         SecurityContextHolder.getContext().setAuthentication(authenticationToken);
                     }else{
-                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                        response.getWriter().write("Invalid JWT token");
+                        response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "JWT validation failed");
                         return;
                     }
                 } catch (Exception e) {
-                    // TODO: handle exception
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.getWriter().write("Invalid JWT token");
+                    e.printStackTrace(); // Temporary debugging
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Authentication failed");
                     return;
-                }
-
-                
+                }  
 
             }
 

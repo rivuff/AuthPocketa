@@ -58,6 +58,7 @@ public class SecurityConfiguration {
                 .requestMatchers("/api/public/**").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/v1/user/**").hasAnyRole("ADMIN", "USER")
+                .requestMatchers("/actuator/health").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception ->

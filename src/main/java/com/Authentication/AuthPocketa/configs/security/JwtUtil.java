@@ -62,15 +62,11 @@ public class JwtUtil {
     public boolean validateToken(String token, UserDetails userDetails){
         final String email = extractEmail(token);
 
-        boolean isTokenExpired = isTokenExpired(token);
+        boolean tokenExpired = isTokenExpired(token);
 
         boolean userNameMatches = userDetails.getUsername().equals(email);
-        
-        if (userNameMatches && isTokenExpired) {
-            return true;
-        }
 
-        return false;
+        return userNameMatches && !tokenExpired;
     }
 
     private String createToken(Map<String, Object> claims, String email){

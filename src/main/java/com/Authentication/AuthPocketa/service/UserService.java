@@ -1,6 +1,7 @@
 package com.Authentication.AuthPocketa.service;
 
 import java.util.Collection;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 
@@ -22,6 +23,10 @@ public class UserService implements UserDetailsService{
     
     private final UserRepository userRepository;
 
+    public Optional<User> findUserByEmail(String email){
+        return userRepository.findByEmail(email);
+    }
+
     @Override 
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException{
         User user = userRepository.findByEmail(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
@@ -37,7 +42,7 @@ public class UserService implements UserDetailsService{
 
     private Collection<? extends GrantedAuthority> mapRolesToAuthorities(User user){
         return user.getRoles().stream()
-                    .map(role -> new SimpleGrantedAuthority(role.name()))
+                    .map(role -> new SimpleGrantedAuthority("ROLE_"+role.name()))
                     .collect(Collectors.toList());
     }
 
